@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrated PHC Programs Audit & Compliance Tool</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom styling for standard printing */
+        @media print {
+            body {
+                background-color: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-break {
+                page-break-after: always;
+            }
+            .print-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+            .print-card {
+                border: 1px solid #e2e8f0 !important;
+                box-shadow: none !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- Top Navigation Bar -->
+    <header class="no-print bg-gradient-to-r from-medical-800 to-medical-950 text-white shadow-md sticky top-0 z-40 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-teal-500 text-medical-950 p-2.5 rounded-xl shadow-inner flex items-center justify-center">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight leading-none">Integrated Health Programs Audit Portal</h1>
+                    <p class="text-xs text-teal-200 mt-1 font-medium">Primary Health Care Programs Compliance & Diagnostics</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="populateDemoData()" class="px-3 py-1.5 bg-teal-500/20 hover:bg-teal-500/30 text-teal-100 border border-teal-500/30 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    Demo Mode
+                </button>
+                <button onclick="triggerResetWithModal()" class="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 border border-rose-500/30 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    Reset
+                </button>
+                <span id="saveIndicator" class="text-xs px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full font-medium flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Auto-saved
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 print-container">
+        
+        <!-- Metadata Entry Header Card -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+            <div class="flex flex-col lg:flex-row justify-between gap-6">
+                <!-- Editable Header Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 flex-grow">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Health Institution Name</label>
+                        <input id="meta_facility" type="text" class="w-full bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-200 focus:border-medical-500 focus:ring-1 focus:ring-medical-500 rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 transition-all outline-none" value="" placeholder="Enter institution name...">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Wilayat / Region</label>
+                        <input id="meta_wilayat" type="text" class="w-full bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-200 focus:border-medical-500 focus:ring-1 focus:ring-medical-500 rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 transition-all outline-none" value="" placeholder="Enter Region/Wilayat...">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Lead Auditor Name</label>
+                        <input id="meta_auditor" type="text" class="w-full bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-200 focus:border-medical-500 focus:ring-1 focus:ring-medical-500 rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 transition-all outline-none" value="" placeholder="Enter Auditor Name...">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Audit Date</label>
+                        <input id="meta_date" type="date" class="w-full bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-200 focus:border-medical-500 focus:ring-1 focus:ring-medical-500 rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 transition-all outline-none" value="">
+                    </div>
+                </div>
+                <!-- Dynamic Snapshot Gauge -->
+                <div class="flex items-center gap-4 bg-teal-50/50 border border-teal-100 rounded-xl p-4 lg:min-w-[280px]">
+                    <div class="relative w-16 h-16 flex-shrink-0">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                            <path class="text-slate-200" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path id="overallScoreRing" class="text-medical-600 transition-all duration-500" stroke-width="3.5" stroke-dasharray="0, 100" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span id="overallScoreText" class="text-sm font-black text-slate-800">0%</span>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800 leading-tight">General Progress</h4>
+                        <p class="text-xs text-slate-500 mt-0.5"><span id="overallItemsEvaluated">0</span> of <span id="overallTotalItems">0</span> Evaluated</p>
+                        <span id="overallGradeBadge" class="inline-block mt-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-bold bg-slate-100 text-slate-600">Pending</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabbed Navigation Header -->
+        <nav class="no-print flex flex-wrap gap-2 mb-6 border-b border-slate-200 pb-3">
+            <button onclick="setActiveTab('dashboard')" id="tab_dashboard" class="px-4 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 bg-medical-600 text-white shadow-sm border border-medical-700">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z"></path></svg>
+                Dashboard Summary
+            </button>
+            <button onclick="setActiveTab('administration')" id="tab_administration" class="px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 hover:bg-slate-200 text-slate-600 border border-transparent">
+                Administration
+                <span id="badge_admin" class="text-[10px] px-2 py-0.5 bg-slate-200 text-slate-700 rounded-full font-bold">0%</span>
+            </button>
+            <button onclick="setActiveTab('manpower')" id="tab_manpower" class="px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 hover:bg-slate-200 text-slate-600 border border-transparent">
+                Manpower
+                <span id="badge_manpower" class="text-[10px] px-2 py-0.5 bg-slate-200 text-slate-700 rounded-full font-bold">0%</span>
+            </button>
+            <button onclick="setActiveTab('building')" id="tab_building" class="px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 hover:bg-slate-200 text-slate-600 border border-transparent">
+                Building & Infrastructure
+                <span id="badge_building" class="text-[10px] px-2 py-0.5 bg-slate-200 text-slate-700 rounded-full font-bold">0%</span>
+            </button>
+            <button onclick="setActiveTab('services')" id="tab_services" class="px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 hover:bg-slate-200 text-slate-600 border border-transparent">
+                Programs & Services
+                <span id="badge_services" class="text-[10px] px-2 py-0.5 bg-slate-200 text-slate-700 rounded-full font-bold">0%</span>
+            </button>
+            <button onclick="setActiveTab('report')" id="tab_report" class="ml-auto px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-sm font-bold transition-all flex items-center gap-2 border border-slate-900 shadow-sm">
+                <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                Export / Print Report
+            </button>
+        </nav>
+
+        <!-- Global Search / Filters Panel (Hidden on Dashboard and Report Tabs) -->
+        <div id="filterPanel" class="no-print bg-slate-100 rounded-xl p-4 mb-6 flex flex-col md:flex-row gap-4 items-center justify-between border border-slate-200">
+            <div class="relative w-full md:max-w-md">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </span>
+                <input id="searchQuery" oninput="applyFilters()" type="text" class="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 focus:border-medical-500 rounded-lg text-sm outline-none transition-all" placeholder="Search parameters, standards, or responsibilities...">
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 mr-2">Filter Status:</span>
+                <button onclick="setStatusFilter('all')" id="filter_all" class="px-3 py-1 bg-slate-800 text-white border border-slate-800 text-xs font-bold rounded-lg transition-all shadow-sm">All</button>
+                <button onclick="setStatusFilter('compliant')" id="filter_compliant" class="px-3 py-1 bg-white hover:bg-slate-50 border border-slate-200 text-emerald-700 hover:text-emerald-800 text-xs font-bold rounded-lg transition-all">Compliant</button>
+                <button onclick="setStatusFilter('partial')" id="filter_partial" class="px-3 py-1 bg-white hover:bg-slate-50 border border-slate-200 text-amber-700 hover:text-amber-800 text-xs font-bold rounded-lg transition-all">Partial</button>
+                <button onclick="setStatusFilter('noncompliant')" id="filter_noncompliant" class="px-3 py-1 bg-white hover:bg-slate-50 border border-slate-200 text-rose-700 hover:text-rose-800 text-xs font-bold rounded-lg transition-all">Non-Compliant</button>
+                <button onclick="setStatusFilter('pending')" id="filter_pending" class="px-3 py-1 bg-white hover:bg-slate-50 border border-slate-200 text-slate-500 hover:text-slate-600 text-xs font-bold rounded-lg transition-all">Pending</button>
+            </div>
+        </div>
+
+        <!-- VIEW 1: DASHBOARD SUMMARY -->
+        <section id="view_dashboard" class="space-y-6">
+            <!-- Analytics Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="bg-emerald-50 text-emerald-600 p-3.5 rounded-xl">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400 font-bold uppercase tracking-wider">Compliant Items</span>
+                        <h3 id="dash_compliant_count" class="text-2xl font-black text-slate-800 mt-1">0</h3>
+                        <p class="text-[10px] text-slate-500 mt-0.5">Fully aligned with health guidelines</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="bg-amber-50 text-amber-600 p-3.5 rounded-xl">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400 font-bold uppercase tracking-wider">Partial Alignment</span>
+                        <h3 id="dash_partial_count" class="text-2xl font-black text-slate-800 mt-1">0</h3>
+                        <p class="text-[10px] text-slate-500 mt-0.5">Requiring secondary evaluation</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="bg-rose-50 text-rose-600 p-3.5 rounded-xl">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400 font-bold uppercase tracking-wider">Critical Gaps</span>
+                        <h3 id="dash_noncompliant_count" class="text-2xl font-black text-slate-800 mt-1">0</h3>
+                        <p class="text-[10px] text-slate-500 mt-0.5">Non-compliant critical steps</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="bg-slate-100 text-slate-600 p-3.5 rounded-xl">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400 font-bold uppercase tracking-wider">Pending Evaluation</span>
+                        <h3 id="dash_pending_count" class="text-2xl font-black text-slate-800 mt-1">0</h3>
+                        <p class="text-[10px] text-slate-500 mt-0.5">Items left to inspect</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Section-by-Section Score Breakdown -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Category Compliance Metrics -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800 mb-4">Functional Program Breakdown</h3>
+                        <div class="space-y-4">
+                            <!-- Administration Progress -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-slate-600">Administration Standards</span>
+                                    <span id="prog_text_admin" class="text-medical-700">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                    <div id="prog_bar_admin" class="bg-medical-500 h-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <!-- Manpower Progress -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-slate-600">Clinical Manpower & Uniforms</span>
+                                    <span id="prog_text_manpower" class="text-indigo-700">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                    <div id="prog_bar_manpower" class="bg-indigo-500 h-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <!-- Building/Infrastructure Progress -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-slate-600">Building & Amenities</span>
+                                    <span id="prog_text_building" class="text-sky-700">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                    <div id="prog_bar_building" class="bg-sky-500 h-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <!-- Services Progress -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-slate-600">Primary Health Care Services</span>
+                                    <span id="prog_text_services" class="text-emerald-700">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                    <div id="prog_bar_services" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs text-slate-500 font-medium">Scores weighted based on compliance ratios.</span>
+                        <button onclick="setActiveTab('administration')" class="text-xs font-bold text-medical-600 hover:text-medical-800 flex items-center gap-1">
+                            Begin Audit
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Guidance & Action Card -->
+                <div class="bg-gradient-to-br from-slate-900 to-medical-950 text-white rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="text-teal-400 text-xs font-bold uppercase tracking-widest block mb-2">Audit Instructions</span>
+                        <h3 class="text-xl font-black leading-tight">National PHC Quality System</h3>
+                        <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                            This portal serves as the unified administrative registry for reviewing Primary Health Care programs. It measures policy integrity, building accessibility, active clinic capacities, and infection prevention.
+                        </p>
+                        <ul class="text-xs text-teal-100/95 mt-4 space-y-2">
+                            <li class="flex items-start gap-2">
+                                <span class="text-teal-400 font-bold">✓</span>
+                                Mark each standard with the appropriate rating according to your physical verification.
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-teal-400 font-bold">✓</span>
+                                Add Remarks & Responsible Focal Points for items needing revision.
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-teal-400 font-bold">✓</span>
+                                Export the encrypted JSON backups as local files for official archiving.
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="mt-6 flex gap-2">
+                        <button onclick="document.getElementById('importFile').click()" class="flex-1 py-2 px-3 bg-white/10 hover:bg-white/15 text-white border border-white/10 hover:border-white/20 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            Import Progress File
+                        </button>
+                        <input id="importFile" type="file" accept=".json" class="hidden" onchange="importAuditProgress(event)">
+                        <button onclick="exportAuditProgress()" class="flex-1 py-2 px-3 bg-teal-500 hover:bg-teal-600 text-slate-950 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            Export Progress (JSON)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Instructions and Guidelines -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <h3 class="text-base font-bold text-slate-800 mb-3">Audit Process Best Practices</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-600 leading-relaxed">
+                    <div class="space-y-1.5">
+                        <h4 class="font-bold text-slate-800">1. Evidence Gathering</h4>
+                        <p>Verify annual health goal documents physically. Do not mark items "Compliant" purely based on verbal reports. Ensure policies and focal point lists are updated within the last 12 months.</p>
+                    </div>
+                    <div class="space-y-1.5">
+                        <h4 class="font-bold text-slate-800">2. Critical Equipment Auditing</h4>
+                        <p>Equipment such as the ANC Doppler machine, Emergency Defibrillator, and Treatment room Nebulizers must be powered on and verified for current battery status and maintenance log tags.</p>
+                    </div>
+                    <div class="space-y-1.5">
+                        <h4 class="font-bold text-slate-800">3. Action Plan Generation</h4>
+                        <p>Every "Non-Compliant" and "Partially Compliant" entry represents an immediate gap. Be sure to list specific recommendations, realistic timeframes, and responsible managers to guarantee improvement.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: ADMINISTRATION AUDIT -->
+        <section id="view_administration" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-black text-slate-800">Administration & Guidelines Audit</h2>
+                    <p class="text-xs text-slate-500 mt-1">Checklist tracking annual objectives, clinical logs, machine availability, and training certifications.</p>
+                </div>
+                <div class="flex items-center gap-3 bg-medical-50 border border-medical-100 rounded-xl px-4 py-2">
+                    <span class="text-xs font-bold text-medical-800">Section Completion:</span>
+                    <span id="admin_complete_ratio" class="text-sm font-black text-medical-900">0/0</span>
+                </div>
+            </div>
+            <div id="admin_items_container" class="space-y-3">
+                <!-- Administrative elements populated via JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 3: MANPOWER AUDIT -->
+        <section id="view_manpower" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-black text-slate-800">Clinical Manpower Log</h2>
+                    <p class="text-xs text-slate-500 mt-1">Record official counts of staff, identify shortfalls, and verify visual badges/uniform policies.</p>
+                </div>
+                <div class="flex items-center gap-3 bg-slate-100 rounded-xl px-4 py-2">
+                    <span class="text-xs font-bold text-slate-700">Section Completion:</span>
+                    <span id="manpower_complete_ratio" class="text-sm font-black text-slate-900">0/0</span>
+                </div>
+            </div>
+            <div id="manpower_items_container" class="space-y-3">
+                <!-- Manpower elements populated via JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 4: BUILDING & INFRASTRUCTURE -->
+        <section id="view_building" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-black text-slate-800">Building, Surrounding & Infrastructure Safety</h2>
+                    <p class="text-xs text-slate-500 mt-1">Verify spatial standards, generator readiness, road signs, and electrical backups.</p>
+                </div>
+                <div class="flex items-center gap-3 bg-sky-50 border border-sky-100 rounded-xl px-4 py-2">
+                    <span class="text-xs font-bold text-sky-800">Section Completion:</span>
+                    <span id="building_complete_ratio" class="text-sm font-black text-sky-900">0/0</span>
+                </div>
+            </div>
+            <div id="building_items_container" class="space-y-3">
+                <!-- Building elements populated via JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 5: SERVICES & CLINICS -->
+        <section id="view_services" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-black text-slate-800">Primary Health Care Clinical Programs</h2>
+                    <p class="text-xs text-slate-500 mt-1">Track patient safety, emergency triage logs, narcotics registers, infection controls, and school catchments.</p>
+                </div>
+                <div class="flex items-center gap-3 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-2">
+                    <span class="text-xs font-bold text-emerald-800">Section Completion:</span>
+                    <span id="services_complete_ratio" class="text-sm font-black text-emerald-900">0/0</span>
+                </div>
+            </div>
+
+            <!-- Service Category Tabs -->
+            <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+                <button onclick="setServiceSubTab('medicalRecord')" id="subtab_medicalRecord" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all bg-emerald-600 text-white shadow-sm">Medical Record</button>
+                <button onclick="setServiceSubTab('triage')" id="subtab_triage" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-600 hover:bg-slate-200">Patient Triage</button>
+                <button onclick="setServiceSubTab('treatmentRoom')" id="subtab_treatmentRoom" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-600 hover:bg-slate-200">Treatment Room & Emergency</button>
+                <button onclick="setServiceSubTab('infectionControl')" id="subtab_infectionControl" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-600 hover:bg-slate-200">Infection Control</button>
+                <button onclick="setServiceSubTab('schoolHealth')" id="subtab_schoolHealth" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-600 hover:bg-slate-200">School Health Care</button>
+            </div>
+
+            <!-- Dynamic Services Questions Container -->
+            <div id="services_items_container" class="space-y-3">
+                <!-- Sub-department questions populated via JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 6: DETAILED ARCHIVE REPORT / PRINT -->
+        <section id="view_report" class="hidden space-y-6 print-container">
+            <!-- Custom Non-Print Tools -->
+            <div class="no-print bg-slate-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row justify-between items-center gap-4 border border-slate-950 shadow-md">
+                <div>
+                    <h3 class="font-bold text-base">Generate Official Report</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Prepare final diagnostics for DG-DGHS supervisory review boards.</p>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <button onclick="window.print()" class="flex-1 sm:flex-initial px-5 py-2 bg-emerald-500 text-slate-950 hover:bg-emerald-600 font-extrabold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-lg">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        Print Full Audit PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- PRINTABLE TEMPLATE HEADER (Hidden on regular screen, visible on Print) -->
+            <div id="printHeader" class="hidden print:block border-b-2 border-slate-800 pb-4 mb-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-900 tracking-tight">NATIONAL PRIMARY HEALTH CARE QUALITY REGISTER</h1>
+                        <p class="text-xs font-bold text-slate-500 mt-1 uppercase tracking-wider">OFFICIAL SUPERVISORY COMPLIANCE & PERFORMANCE AUDIT REPORT</p>
+                    </div>
+                    <div class="border border-slate-400 px-4 py-2 rounded text-center">
+                        <span class="block text-[9px] font-bold text-slate-500 uppercase">Audit Grade</span>
+                        <span id="print_grade_badge" class="text-lg font-black text-slate-900">PENDING</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 text-xs">
+                    <div><span class="font-bold text-slate-600">Health Institution:</span> <span id="print_meta_facility" class="font-bold">--</span></div>
+                    <div><span class="font-bold text-slate-600">Wilayat/Governorate:</span> <span id="print_meta_wilayat" class="font-bold">--</span></div>
+                    <div><span class="font-bold text-slate-600">Lead Auditor:</span> <span id="print_meta_auditor" class="font-bold">--</span></div>
+                    <div><span class="font-bold text-slate-600">Date of Inspection:</span> <span id="print_meta_date" class="font-bold">--</span></div>
+                </div>
+            </div>
+
+            <!-- Executive Summary Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 print-card text-center">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400">Total Quality Score</span>
+                    <h3 id="print_overall_score" class="text-3xl font-black text-slate-800 mt-2">0%</h3>
+                    <p class="text-xs text-slate-500 mt-1">Facility Compliance Index</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 print-card text-center">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400">Section Progression</span>
+                    <h3 id="print_completion_ratio" class="text-3xl font-black text-slate-800 mt-2">0/0</h3>
+                    <p class="text-xs text-slate-500 mt-1">Audit parameters assessed</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 print-card text-center">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400">Critical Action Items</span>
+                    <h3 id="print_critical_count" class="text-3xl font-black text-rose-600 mt-2">0</h3>
+                    <p class="text-xs text-slate-500 mt-1">Gaps requiring correction</p>
+                </div>
+            </div>
+
+            <!-- Automatically Generated Critical Gaps Action Plan -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 print-card space-y-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-rose-500 no-print" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        Deficiency Correction & Action Plan (Gaps Detected)
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">The following parameters were marked "Non-Compliant" or "Partially Compliant" during verification. These require immediate programmatic correction.</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold">
+                                <th class="p-3 w-1/4">Audit Standard / parameter</th>
+                                <th class="p-3 w-12">Status</th>
+                                <th class="p-3 w-1/4">Observations & Remarks</th>
+                                <th class="p-3 w-1/4">Recommendations & corrective action</th>
+                                <th class="p-3 w-16">Focal Responsibility</th>
+                                <th class="p-3 w-16">Timeframe</th>
+                            </tr>
+                        </thead>
+                        <tbody id="print_gaps_table_body">
+                            <!-- Populated with Gaps dynamic elements via JS -->
+                            <tr>
+                                <td colspan="6" class="p-8 text-center text-slate-400 font-medium">No gaps detected! The facility is fully compliant across assessed standards.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Manpower Summary Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 print-card space-y-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-indigo-500 no-print" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        Clinical Manpower Registration Statistics
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Recorded physical count of clinical staff stationed at the health center during the audit cycle.</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold">
+                                <th class="p-3">Staff Designation</th>
+                                <th class="p-3 text-center">Recorded Quantity</th>
+                                <th class="p-3">Compliance Status</th>
+                                <th class="p-3">Remarks / Observations</th>
+                            </tr>
+                        </thead>
+                        <tbody id="print_manpower_table_body">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Signature block for official printing -->
+            <div class="hidden print:grid grid-cols-2 gap-12 mt-12 pt-12 border-t border-slate-200 text-xs">
+                <div class="space-y-4">
+                    <p class="font-bold text-slate-700">Auditing Official Signature:</p>
+                    <div class="h-12 border-b border-slate-300 w-3/4"></div>
+                    <p class="text-slate-400">Dr. / Inspector: _______________________</p>
+                </div>
+                <div class="space-y-4">
+                    <p class="font-bold text-slate-700">Health Institution Director Acknowledgment:</p>
+                    <div class="h-12 border-b border-slate-300 w-3/4"></div>
+                    <p class="text-slate-400">Name: _______________________</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Dialog / Modal Elements instead of Alerts -->
+    <div id="customModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all animate-in zoom-in-95 duration-150">
+            <div class="flex items-center gap-3 text-rose-600 mb-4">
+                <svg class="w-8 h-8 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <h3 class="text-lg font-black text-slate-800" id="modalTitle">Confirm System Reset</h3>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-6" id="modalMessage">
+                Are you absolutely sure you want to restore the audit registry to a blank state? All temporary answers, remarks, and staff counts will be permanently erased.
+            </p>
+            <div class="flex gap-3">
+                <button onclick="closeCustomModal()" class="flex-1 py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all">Cancel</button>
+                <button id="modalConfirmBtn" class="flex-1 py-2 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-all">Reset All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastNotification" class="hidden fixed bottom-6 right-6 z-50 bg-slate-900 text-white border border-slate-850 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm transition-all animate-in slide-in-from-bottom-5">
+        <div id="toastIcon" class="bg-emerald-500/10 text-emerald-400 p-1.5 rounded-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <div>
+            <p id="toastText" class="text-xs font-bold"></p>
+        </div>
+    </div>
+
+    <!-- Footer Area -->
+    <footer class="no-print bg-slate-100 border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
+            <p>© 2026 Integrated PHC Programs Audit Registry System. Confidential Supervisory Material.</p>
+            <p class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                Secure Local Environment (No cloud storage)
+            </p>
+        </div>
+    </footer>
+
+    <!-- LOGIC APPLICATION AND DATA BINDING SCRIPT -->
+    <script>
+        // Global State variables
+        let auditData = {};
+        let activeTab = 'dashboard';
+        let activeServiceSubTab = 'medicalRecord';
+        let currentFilterStatus = 'all';
+
+        // 1. Audit Checklist Data Structure
+        const defaultSchema = {
+            metadata: {
+                facilityName: "",
+                wilayat: "",
+                leadAuditor: "",
+                dateOfAudit: new Date().toISOString().split('T')[0]
+            },
+            administration: [
+                { id: "adm_01", label: "Evidence of PHC institution ANNUAL GOALS & OBJECTIVES?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_02", label: "PHC institution DASHBOARD Available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_03", label: "Dashboard update every 6 months?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_04", label: "Triage Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_05", label: "Treatment room Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_06", label: "Laboratory Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_07", label: "Pharmacy Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_08", label: "X-ray Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_09", label: "Medical Record Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_10", label: "ANC Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_11", label: "Birth spacing Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_12", label: "Premarital screening Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_13", label: "Breast Ca Screening Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_14", label: "Infertility Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_15", label: "Diabetes Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_16", label: "Hypertension Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_17", label: "Asthma Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_18", label: "Mental health Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_19", label: "Child maltreatment Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_20", label: "Autism Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_21", label: "Down syndrome Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_22", label: "EPI Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_23", label: "Child malnutrition Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_24", label: "School health Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_25", label: "Community care Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_26", label: "Elderly care Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_27", label: "Infection prevention & control Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_28", label: "CPD Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_29", label: "Quality improvement Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_30", label: "Occupational health Availability?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_31", label: "List of FOCAL POINTS (1st & 2nd) of all primary health programs/services Available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_32", label: "Evidence of health care providers TRAINING in primary health care programs/services, available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_33", label: "POLICIES & MANUALS available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_34", label: "Doppler machine (ANC clinic) Available", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_35", label: "Suction machine (Treatment room) Available", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_36", label: "Nebuliser machine (Treatment room) Available", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_37", label: "CPD/CME annual plan & attendance Available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_38", label: "BLS & ACLS certification statistics data for HCWs Available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_39", label: "HCWs vaccination status Available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_40", label: "Doctors duty roster available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_41", label: "Doctors annual leave plan available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_42", label: "Nurses duty roster available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_43", label: "Nurses annual leave plan available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_44", label: "Medical orderlies duty roster available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_45", label: "Medical orderlies annual leave plan available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_46", label: "X ray technicians duty roster available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_47", label: "X ray technicians annual leave plan available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_48", label: "Lab technicians duty roster available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_49", label: "Lab technician annual leave plan available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_50", label: "Pharmacist duty roster available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_51", label: "Pharmacist annual leave plan available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_52", label: "Medical record duty roster available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_53", label: "Medical record annual leave plan available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_54", label: "Dietician duty roster available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_55", label: "Dietician annual leave plan available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_56", label: "Health educator duty roster available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_57", label: "Health educator annual leave plan available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_58", label: "Comprehensive quality assurance reports for PHC program /services Available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_59", label: "Comprehensive quality assurance checks performed regularly?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_60", label: "Technical meeting plan & minutes in health institution Available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_61", label: "Technical meeting plan and minutes in wilayat Available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "adm_62", label: "Annual supervisory visits plan & minutes from DG-DGHS Available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" }
+            ],
+            manpower: [
+                { id: "man_01", label: "Family physicians", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_02", label: "General practitioner (GP)", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_03", label: "Dentist", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_04", label: "DSA (Dental Assistant)", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_05", label: "Nurses", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_06", label: "Midwives", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_07", label: "Community nurse", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_08", label: "School nurse", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_09", label: "Physiotherapists", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_10", label: "Pharmacist", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_11", label: "Assistant pharmacist", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_12", label: "Dietician", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_13", label: "Health educator", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_14", label: "Lab technician", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_15", label: "X-ray technician", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_16", label: "Medical orderlies", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_17", label: "Medical records staff", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_18", label: "Social workers", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_19", label: "Drivers", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_20", label: "Watchman", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_21", label: "Administrative staff", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_22", label: "Others (specify in observations)", number: 0, status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "man_23", label: "Wearing proper dress uniform & staff card?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" }
+            ],
+            building: [
+                { id: "bld_01", label: "Billboard for PHC institution displaced on road?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_02", label: "Billboard for PHC institution in building, present?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_03", label: "PHC institution working hours according to PHC policy?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_04", label: "General physical condition of the building", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_05", label: "Last renovation occurred within policy limits?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_06", label: "Accessible for physically challenged patients?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_07", label: "Building surroundings clean and hygienic?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_08", label: "Clinic layout complies with PHC standard?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_09", label: "Working space inside services adequate?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_10", label: "Emergency fire extinguishers available & tagged?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_11", label: "Regular maintenance logs of fire extinguisher verified?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_12", label: "Alcohol hand sanitizer present in waiting areas?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_13", label: "Safe running water available continuously for 24 hours?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_14", label: "Electricity backup supply (generator) available and tested?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_15", label: "Internet connectivity available and active?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_16", label: "Telephone and Fax lines active and operational?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                { id: "bld_17", label: "Information TV in waiting areas operational?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" }
+            ],
+            services: {
+                medicalRecord: [
+                    { id: "srv_mr_01", label: "List of geographical areas covered by PHC catchment area, available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_mr_02", label: "Medical Record personnel actively implement catchment guidelines?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_mr_03", label: "Shifa 3+ clinical system fully operational and updated?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_mr_04", label: "MR personnel register/verify national ID card numbers in system?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_mr_05", label: "Electronic payment system functional for registrations?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" }
+                ],
+                triage: [
+                    { id: "srv_tr_01", label: "Medical orderlies present to organize/direct incoming patient flow?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_02", label: "Adequately sized room or space allocated for triage operations?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_03", label: "Dedicated nurse actively assigned to triage duty?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_04", label: "Alcohol-based hand sanitizer accessible in room?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_05", label: "Hand hygiene observed before and after each clinical contact?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_06", label: "Privacy & confidentiality boundaries maintained for patients?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_07", label: "Clinical verification of patient identity performed?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_08", label: "Chief complaints logged into correct section of Shifa system?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_09", label: "Allergy status clearly logged and documented in file?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_10", label: "Vitals & anthropometrics recorded accurately in right field?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_11", label: "Infants/Children weight monitored on every clinic visit?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_12", label: "Children <5 years height recorded on every clinical visit?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_13", label: "Children 5-10 years height updated every 3 months?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_14", label: "Unstable emergencies immediate transfer to treatment room?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_15", label: "Eligible patients screened for NSP, Premarital, or Elderly care?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_16", label: "Adult & Paediatric vital signs reference charts displayed?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_17", label: "Reference charts for blood glucose targets displayed?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tr_18", label: "General medical waste bins (black bags) available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" }
+                ],
+                treatmentRoom: [
+                    { id: "srv_tx_01", label: "Clinical procedures logged in Shifa system on real-time basis?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_02", label: "Procedures recorded using precise templates?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_03", label: "Assigned active members of the emergency Code Blue team?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_04", label: "Crash trolley accessible and seals verified?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_05", label: "Emergency defibrillator active and tested for charges?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_06", label: "Standard emergency medication list posted on trolley?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_07", label: "Standard emergency surgical tools list verified?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_08", label: "Emergency preparation/dosing guides easily visible?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_09", label: "Crash trolley medications restocked and logged per shift?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_10", label: "BLS & ACLS algorithm flowcharts visible in room?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_11", label: "Adult & Pediatric Glasgow Coma Scale (GCS) charts visible?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_12", label: "Clinical wound dressing care guidelines displayed?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_13", label: "Narcotics registers physically located and current?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_14", label: "Narcotic indications clearly logged per clinical case?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_15", label: "Controlled green prescriptions completed, signed & stamped?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_16", label: "Black general bins for non-contaminated waste present?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_17", label: "Yellow bio-hazard bins for biological waste active?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_tx_18", label: "Sharp objects disposal boxes locked and empty <3/4 capacity?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" }
+                ],
+                infectionControl: [
+                    { id: "srv_ic_01", label: "List of communicable diseases to be notified, available?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_ic_02", label: "E-notification of communicable diseases active & functional?", status: "pending", observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" }
+                ],
+                schoolHealth: [
+                    { id: "srv_sh_01", label: "Number of active school nurses", isNumericOnly: true, number: 0, observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_sh_02", label: "Number of schools under catchment area", isNumericOnly: true, number: 0, observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" },
+                    { id: "srv_sh_03", label: "Number of total students in catchment area", isNumericOnly: true, number: 0, observations: "", remarks: "", recommendations: "", responsibility: "", timeframe: "" }
+                ]
+            }
+        };
+
+        // Helper: deep copy schema
+        function getFreshSchema() {
+            const schema = JSON.parse(JSON.stringify(defaultSchema));
+            
+            // Set all 'pending' statuses to 'compliant' by default unless modified by the user
+            const applyDefaultCompliance = (list) => {
+                if (Array.isArray(list)) {
+                    list.forEach(item => {
+                        if (item.status === 'pending') {
+                            item.status = 'compliant';
+                        }
+                    });
+                }
+            };
+
+            applyDefaultCompliance(schema.administration);
+            applyDefaultCompliance(schema.manpower);
+            applyDefaultCompliance(schema.building);
+            if (schema.services) {
+                Object.keys(schema.services).forEach(subKey => {
+                    applyDefaultCompliance(schema.services[subKey]);
+                });
+            }
+            return schema;
+        }
+
+        // 2. Lifecycle: Initialization & Storage checks
+        window.addEventListener('DOMContentLoaded', () => {
+            const cached = localStorage.getItem('phc_audit_progress_v2');
+            if (cached) {
+                try {
+                    auditData = JSON.parse(cached);
+                    // Map legacy or missing values
+                    if (!auditData.metadata) auditData.metadata = getFreshSchema().metadata;
+                    if (!auditData.services) auditData.services = getFreshSchema().services;
+                } catch (e) {
+                    auditData = getFreshSchema();
+                }
+            } else {
+                auditData = getFreshSchema();
+            }
+
+            // Bind values to Metadata elements
+            document.getElementById('meta_facility').value = auditData.metadata.facilityName || '';
+            document.getElementById('meta_wilayat').value = auditData.metadata.wilayat || '';
+            document.getElementById('meta_auditor').value = auditData.metadata.leadAuditor || '';
+            document.getElementById('meta_date').value = auditData.metadata.dateOfAudit || '';
+
+            // Listeners for changes on Metadata
+            ['meta_facility', 'meta_wilayat', 'meta_auditor', 'meta_date'].forEach(id => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    const fieldMap = {
+                        'meta_facility': 'facilityName',
+                        'meta_wilayat': 'wilayat',
+                        'meta_auditor': 'leadAuditor',
+                        'meta_date': 'dateOfAudit'
+                    };
+                    auditData.metadata[fieldMap[id]] = e.target.value;
+                    autoSave();
+                    updateAllStats();
+                });
+            });
+
+            renderAllModules();
+            updateAllStats();
+            setActiveTab('dashboard');
+        });
+
+        // Save progress locally
+        function autoSave() {
+            localStorage.setItem('phc_audit_progress_v2', JSON.stringify(auditData));
+            const saveIndicator = document.getElementById('saveIndicator');
+            saveIndicator.classList.remove('opacity-40');
+            setTimeout(() => {
+                saveIndicator.classList.add('opacity-40');
+            }, 1000);
+        }
+
+        // Custom Toast banner
+        function triggerToast(message, type = 'success') {
+            const toast = document.getElementById('toastNotification');
+            const text = document.getElementById('toastText');
+            const icon = document.getElementById('toastIcon');
+
+            text.innerText = message;
+            if (type === 'success') {
+                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                icon.className = "bg-emerald-500/10 text-emerald-400 p-1.5 rounded-lg";
+            } else {
+                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+                icon.className = "bg-rose-500/10 text-rose-400 p-1.5 rounded-lg";
+            }
+
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        // Modern custom modal controllers
+        function triggerResetWithModal() {
+            const modal = document.getElementById('customModal');
+            document.getElementById('modalTitle').innerText = "Confirm Global Reset";
+            document.getElementById('modalMessage').innerText = "Are you absolutely certain you want to wipe the local database clean? This cannot be undone.";
+            
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+            confirmBtn.className = "flex-1 py-2 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-all";
+            confirmBtn.onclick = () => {
+                auditData = getFreshSchema();
+                localStorage.removeItem('phc_audit_progress_v2');
+                
+                // Clear inputs visually
+                document.getElementById('meta_facility').value = '';
+                document.getElementById('meta_wilayat').value = '';
+                document.getElementById('meta_auditor').value = '';
+                document.getElementById('meta_date').value = new Date().toISOString().split('T')[0];
+
+                renderAllModules();
+                updateAllStats();
+                closeCustomModal();
+                setActiveTab('dashboard');
+                triggerToast("System reset complete. Fresh log ready.", "success");
+            };
+            modal.classList.remove('hidden');
+        }
+
+        function closeCustomModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        // Navigation Controllers
+        function setActiveTab(tabId) {
+            activeTab = tabId;
+            const tabs = ['dashboard', 'administration', 'manpower', 'building', 'services', 'report'];
+            
+            // Toggle view panels
+            tabs.forEach(t => {
+                const el = document.getElementById(`view_${t}`);
+                if (el) {
+                    if (t === tabId) {
+                        el.classList.remove('hidden');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                }
+
+                // Adjust Navigation highlight classes
+                const tabBtn = document.getElementById(`tab_${t}`);
+                if (tabBtn) {
+                    if (t === tabId) {
+                        tabBtn.className = "px-4 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 bg-medical-600 text-white shadow-sm border border-medical-700";
+                    } else {
+                        tabBtn.className = "px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 hover:bg-slate-200 text-slate-600 border border-transparent";
+                    }
+                }
+            });
+
+            // Toggle Search/Filters panels
+            const filterPanel = document.getElementById('filterPanel');
+            if (tabId === 'dashboard' || tabId === 'report') {
+                filterPanel.classList.add('hidden');
+            } else {
+                filterPanel.classList.remove('hidden');
+            }
+
+            // Sync print specific views
+            if (tabId === 'report') {
+                populateReportView();
+            }
+
+            applyFilters();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setServiceSubTab(subId) {
+            activeServiceSubTab = subId;
+            const subtabs = ['medicalRecord', 'triage', 'treatmentRoom', 'infectionControl', 'schoolHealth'];
+            
+            subtabs.forEach(s => {
+                const subBtn = document.getElementById(`subtab_${s}`);
+                if (subBtn) {
+                    if (s === subId) {
+                        subBtn.className = "px-3 py-1.5 text-xs font-bold rounded-lg transition-all bg-emerald-600 text-white shadow-sm";
+                    } else {
+                        subBtn.className = "px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-600 hover:bg-slate-200";
+                    }
+                }
+            });
+
+            renderServicesSubDepartment();
+            applyFilters();
+        }
+
+        // Search & Filters Execution
+        function applyFilters() {
+            const query = document.getElementById('searchQuery').value.toLowerCase().trim();
+            const rows = document.querySelectorAll('.audit-row');
+
+            rows.forEach(row => {
+                const text = row.getAttribute('data-search').toLowerCase();
+                const status = row.getAttribute('data-status');
+                
+                // Text match condition
+                const textMatches = query === "" || text.includes(query);
+                
+                // Status filter condition
+                const statusMatches = currentFilterStatus === 'all' || status === currentFilterStatus;
+
+                if (textMatches && statusMatches) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+
+        function setStatusFilter(statusVal) {
+            currentFilterStatus = statusVal;
+            const filters = ['all', 'compliant', 'partial', 'noncompliant', 'pending'];
+            filters.forEach(f => {
+                const btn = document.getElementById(`filter_${f}`);
+                if (btn) {
+                    if (f === statusVal) {
+                        btn.className = "px-3 py-1 bg-slate-800 text-white border border-slate-800 text-xs font-bold rounded-lg transition-all shadow-sm";
+                    } else {
+                        // Color based style retention
+                        let baseColor = "text-slate-500 hover:text-slate-600";
+                        if (f === 'compliant') baseColor = "text-emerald-700 hover:text-emerald-800";
+                        if (f === 'partial') baseColor = "text-amber-700 hover:text-amber-800";
+                        if (f === 'noncompliant') baseColor = "text-rose-700 hover:text-rose-800";
+                        
+                        btn.className = `px-3 py-1 bg-white hover:bg-slate-50 border border-slate-200 ${baseColor} text-xs font-bold rounded-lg transition-all`;
+                    }
+                }
+            });
+            applyFilters();
+        }
+
+        // Centralized Interactive button list builder for standards
+        function renderActionButtons(itemId, currentStatus, path) {
+            const btnConfigs = [
+                { 
+                    status: 'compliant', 
+                    activeClass: 'bg-emerald-600 text-white shadow-md ring-2 ring-emerald-500/20 scale-[1.02] font-extrabold', 
+                    inactiveClass: 'bg-emerald-50/50 hover:bg-emerald-100/70 text-emerald-800 border border-emerald-200/60 font-medium', 
+                    label: '✓ Compliant' 
+                },
+                { 
+                    status: 'partial', 
+                    activeClass: 'bg-amber-600 text-white shadow-md ring-2 ring-amber-500/20 scale-[1.02] font-extrabold', 
+                    inactiveClass: 'bg-amber-50/50 hover:bg-amber-100/70 text-amber-800 border border-amber-200/60 font-medium', 
+                    label: '⚠ Partial' 
+                },
+                { 
+                    status: 'noncompliant', 
+                    activeClass: 'bg-rose-600 text-white shadow-md ring-2 ring-rose-500/20 scale-[1.02] font-extrabold', 
+                    inactiveClass: 'bg-rose-50/50 hover:bg-rose-100/70 text-rose-800 border border-rose-200/60 font-medium', 
+                    label: '✗ Non-Compliant' 
+                },
+                { 
+                    status: 'na', 
+                    activeClass: 'bg-slate-700 text-white shadow-md ring-2 ring-slate-500/20 scale-[1.02] font-extrabold', 
+                    inactiveClass: 'bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 font-medium', 
+                    label: 'N/A' 
+                }
+            ];
+
+            return btnConfigs.map(c => {
+                const isActive = currentStatus === c.status;
+                const activeStyle = isActive ? c.activeClass : c.inactiveClass;
+                return `
+                    <button onclick="updateItemStatus('${path}', '${itemId}', '${c.status}')" 
+                            class="px-3 py-1.5 rounded-lg text-xs transition-all duration-150 flex items-center justify-center gap-1 active:scale-95 ${activeStyle}">
+                        ${c.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Generic Checklist Item Markup Builder
+        function createChecklistItemMarkup(item, path, extraFields = null) {
+            const observations = item.observations || '';
+            const remarks = item.remarks || '';
+            const recommendations = item.recommendations || '';
+            const responsibility = item.responsibility || '';
+            const timeframe = item.timeframe || '';
+
+            // Status border mapping classes
+            const statusBorderMap = {
+                'compliant': 'border-l-4 border-l-emerald-500',
+                'partial': 'border-l-4 border-l-amber-500',
+                'noncompliant': 'border-l-4 border-l-rose-500',
+                'pending': 'border-l-4 border-l-slate-300',
+                'na': 'border-l-4 border-l-slate-700'
+            };
+
+            const borderClass = statusBorderMap[item.status] || 'border-l-4 border-l-slate-300';
+
+            return `
+                <div class="audit-row bg-white rounded-xl shadow-sm border border-slate-200 p-4 transition-all hover:shadow-md ${borderClass}" 
+                     data-id="${item.id}" 
+                     data-status="${item.status}" 
+                     data-search="${item.label} ${observations} ${remarks} ${recommendations} ${responsibility}">
+                    
+                    <div class="flex flex-col lg:flex-row justify-between gap-4">
+                        <div class="flex-grow space-y-2">
+                            <p class="text-sm font-bold text-slate-800 leading-snug">${item.label}</p>
+                            ${extraFields ? extraFields : ''}
+                        </div>
+
+                        <!-- Status Interactive Selector Buttons -->
+                        <div class="flex-shrink-0 flex items-center flex-wrap gap-1.5 self-start lg:self-center" id="btn_grp_${item.id}">
+                            ${renderActionButtons(item.id, item.status, path)}
+                        </div>
+                    </div>
+
+                    <!-- Expandable Audit Context Inputs -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Observations</label>
+                            <input type="text" onchange="updateItemTextInput('${path}', '${item.id}', 'observations', this.value)" class="w-full text-xs bg-slate-50 hover:bg-slate-100/50 border border-slate-200 rounded px-2 py-1 outline-none focus:border-medical-500" value="${observations}">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Remarks</label>
+                            <input type="text" onchange="updateItemTextInput('${path}', '${item.id}', 'remarks', this.value)" class="w-full text-xs bg-slate-50 hover:bg-slate-100/50 border border-slate-200 rounded px-2 py-1 outline-none focus:border-medical-500" value="${remarks}">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Recommendations</label>
+                            <input type="text" onchange="updateItemTextInput('${path}', '${item.id}', 'recommendations', this.value)" class="w-full text-xs bg-slate-50 hover:bg-slate-100/50 border border-slate-200 rounded px-2 py-1 outline-none focus:border-medical-500" value="${recommendations}">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Responsibility</label>
+                            <input type="text" onchange="updateItemTextInput('${path}', '${item.id}', 'responsibility', this.value)" class="w-full text-xs bg-slate-50 hover:bg-slate-100/50 border border-slate-200 rounded px-2 py-1 outline-none focus:border-medical-500" value="${responsibility}" placeholder="Focal Name/Role">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Timeframe</label>
+                            <input type="text" onchange="updateItemTextInput('${path}', '${item.id}', 'timeframe', this.value)" class="w-full text-xs bg-slate-50 hover:bg-slate-100/50 border border-slate-200 rounded px-2 py-1 outline-none focus:border-medical-500" value="${timeframe}" placeholder="e.g. 1 week, 3 months">
+                        </div>
+                    </div>
+
+                </div>
+            `;
+        }
+
+        // Administration Standard Markup
+        function renderAdministrationSection() {
+            const container = document.getElementById('admin_items_container');
+            let markup = '';
+            auditData.administration.forEach(item => {
+                markup += createChecklistItemMarkup(item, 'administration');
+            });
+            container.innerHTML = markup;
+        }
+
+        // Manpower Markup with numeric Staff Counts
+        function renderManpowerSection() {
+            const container = document.getElementById('manpower_items_container');
+            let markup = '';
+            auditData.manpower.forEach(item => {
+                let extraMarkup = '';
+                // Only provide staff counters for designated personnel items
+                if (item.id !== 'man_23') {
+                    extraMarkup = `
+                        <div class="flex items-center gap-2 mt-2">
+                            <span class="text-xs text-slate-500 font-bold">Physical Personnel Count:</span>
+                            <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
+                                <button onclick="adjustManpowerCount('${item.id}', -1)" class="px-2 py-0.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-sm transition-all">-</button>
+                                <input type="number" onchange="updateManpowerCountDirect('${item.id}', this.value)" class="w-14 text-center bg-white text-xs font-bold focus:outline-none border-none py-0.5" value="${item.number || 0}" min="0">
+                                <button onclick="adjustManpowerCount('${item.id}', 1)" class="px-2 py-0.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-sm transition-all">+</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                markup += createChecklistItemMarkup(item, 'manpower', extraMarkup);
+            });
+            container.innerHTML = markup;
+        }
+
+        // Building Safety Infrastructure Markup
+        function renderBuildingSection() {
+            const container = document.getElementById('building_items_container');
+            let markup = '';
+            auditData.building.forEach(item => {
+                markup += createChecklistItemMarkup(item, 'building');
+            });
+            container.innerHTML = markup;
+        }
+
+        // Services Sub-Departments (Med records, Triage, etc.) Dynamic Routing
+        function renderServicesSubDepartment() {
+            const container = document.getElementById('services_items_container');
+            let markup = '';
+            const activeList = auditData.services[activeServiceSubTab];
+
+            if (!activeList) {
+                container.innerHTML = `<p class="p-4 text-center text-xs text-slate-400 font-medium">No records found for sub-department.</p>`;
+                return;
+            }
+
+            activeList.forEach(item => {
+                let extraMarkup = '';
+                // School Health custom counters instead of compliance dropdown
+                if (item.isNumericOnly) {
+                    extraMarkup = `
+                        <div class="flex items-center gap-2 mt-2">
+                            <span class="text-xs text-slate-500 font-bold">Recorded Catchment Metrics:</span>
+                            <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
+                                <button onclick="adjustServiceNumericMetric('${item.id}', -5)" class="px-2 py-0.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-xs transition-all">-5</button>
+                                <input type="number" onchange="updateServiceNumericMetricDirect('${item.id}', this.value)" class="w-16 text-center bg-white text-xs font-bold focus:outline-none border-none py-0.5" value="${item.number || 0}" min="0">
+                                <button onclick="adjustServiceNumericMetric('${item.id}', 5)" class="px-2 py-0.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-xs transition-all">+5</button>
+                            </div>
+                        </div>
+                    `;
+                    // Manual Checklist construction for school health with numeric focus
+                    markup += `
+                        <div class="audit-row bg-white rounded-xl shadow-sm border border-slate-200 p-4 border-l-4 border-l-slate-400" 
+                             data-id="${item.id}" 
+                             data-status="compliant" 
+                             data-search="${item.label} ${item.observations || ''} ${item.remarks || ''}">
+                            <div class="space-y-2">
+                                <p class="text-sm font-bold text-slate-800 leading-snug">${item.label}</p>
+                                ${extraMarkup}
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Observations</label>
+                                    <input type="text" onchange="updateItemTextInput('services.${activeServiceSubTab}', '${item.id}', 'observations', this.value)" class="w-full text-xs bg-slate-50 hover:bg-slate-100/50 border border-slate-200 rounded px-2 py-1 outline-none" value="${item.observations || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Remarks</label>
+                                    <input type="text" onchange="updateItemTextInput('services.${activeServiceSubTab}', '${item.id}', 'remarks', this.value)" class="w-full text-xs bg-slate-50 hover:bg-slate-100/50 border border-slate-200 rounded px-2 py-1 outline-none" value="${item.remarks || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Recommendations</label>
+                                    <input type="text" onchange="updateItemTextInput('services.${activeServiceSubTab}', '${item.id}', 'recommendations', this.value)" class="w-full text-xs bg-slate-50 hover:bg-slate-100/50 border border-slate-200 rounded px-2 py-1 outline-none" value="${item.recommendations || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Responsibility</label>
+                                    <input type="text" onchange="updateItemTextInput('services.${activeServiceSubTab}', '${item.id}', 'responsibility', this.value)" class="w-full text-xs bg-slate-50 hover:bg-slate-100/50 border border-slate-200 rounded px-2 py-1 outline-none" value="${item.responsibility || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Timeframe</label>
+                                    <input type="text" onchange="updateItemTextInput('services.${activeServiceSubTab}', '${item.id}', 'timeframe', this.value)" class="w-full text-xs bg-slate-50 hover:bg-slate-100/50 border border-slate-200 rounded px-2 py-1 outline-none" value="${item.timeframe || ''}">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    markup += createChecklistItemMarkup(item, `services.${activeServiceSubTab}`);
+                }
+            });
+
+            container.innerHTML = markup;
+        }
+
+        // 4. Input State Manipulators
+        function updateItemStatus(path, itemId, statusVal) {
+            let targetList = [];
+            if (path.startsWith('services.')) {
+                const subKey = path.split('.')[1];
+                targetList = auditData.services[subKey];
+            } else {
+                targetList = auditData[path];
+            }
+
+            const item = targetList.find(i => i.id === itemId);
+            if (item) {
+                item.status = statusVal;
+                autoSave();
+                updateAllStats();
+                
+                // Real-time update row visual border wrapper
+                const row = document.querySelector(`[data-id="${itemId}"]`);
+                if (row) {
+                    row.setAttribute('data-status', statusVal);
+                    // Cycle styles
+                    row.className = row.className.replace(/border-l-4 border-l-\w+-\d+/g, '');
+                    const statusBorderMap = {
+                        'compliant': 'border-l-4 border-l-emerald-500',
+                        'partial': 'border-l-4 border-l-amber-500',
+                        'noncompliant': 'border-l-4 border-l-rose-500',
+                        'na': 'border-l-4 border-l-slate-700',
+                        'pending': 'border-l-4 border-l-slate-300'
+                    };
+                    row.classList.add(...(statusBorderMap[statusVal] || 'border-l-4 border-l-slate-300').split(' '));
+                    
+                    // INSTANT VISUAL FEEDBACK: Re-render ONLY the rating button row HTML
+                    const btnGroup = document.getElementById(`btn_grp_${itemId}`);
+                    if (btnGroup) {
+                        btnGroup.innerHTML = renderActionButtons(itemId, statusVal, path);
+                    }
+                }
+                applyFilters();
+            }
+        }
+
+        function updateItemTextInput(path, itemId, field, value) {
+            let targetList = [];
+            if (path.startsWith('services.')) {
+                const subKey = path.split('.')[1];
+                targetList = auditData.services[subKey];
+            } else {
+                targetList = auditData[path];
+            }
+
+            const item = targetList.find(i => i.id === itemId);
+            if (item) {
+                item[field] = value;
+                autoSave();
+                
+                // Sync row search index tag
+                const row = document.querySelector(`[data-id="${itemId}"]`);
+                if (row) {
+                    row.setAttribute('data-search', `${item.label} ${item.observations || ''} ${item.remarks || ''} ${item.recommendations || ''} ${item.responsibility || ''}`);
+                }
+            }
+        }
+
+        function adjustManpowerCount(itemId, delta) {
+            const item = auditData.manpower.find(i => i.id === itemId);
+            if (item) {
+                item.number = Math.max(0, (item.number || 0) + delta);
+                autoSave();
+                renderManpowerSection();
+                updateAllStats();
+            }
+        }
+
+        function updateManpowerCountDirect(itemId, val) {
+            const item = auditData.manpower.find(i => i.id === itemId);
+            if (item) {
+                item.number = Math.max(0, parseInt(val) || 0);
+                autoSave();
+                renderManpowerSection();
+                updateAllStats();
+            }
+        }
+
+        function adjustServiceNumericMetric(itemId, delta) {
+            const activeList = auditData.services[activeServiceSubTab];
+            const item = activeList.find(i => i.id === itemId);
+            if (item) {
+                item.number = Math.max(0, (item.number || 0) + delta);
+                autoSave();
+                renderServicesSubDepartment();
+            }
+        }
+
+        function updateServiceNumericMetricDirect(itemId, val) {
+            const activeList = auditData.services[activeServiceSubTab];
+            const item = activeList.find(i => i.id === itemId);
+            if (item) {
+                item.number = Math.max(0, parseInt(val) || 0);
+                autoSave();
+                renderServicesSubDepartment();
+            }
+        }
+
+        // 5. Statistics, Dashboard Analytics & Scores Calculation
+        function updateAllStats() {
+            // Recalculate status proportions
+            let totalEvaluated = 0;
+            let compliantCount = 0;
+            let partialCount = 0;
+            let nonCompliantCount = 0;
+            let pendingCount = 0;
+            let naCount = 0;
+
+            const compileStats = (list) => {
+                if (!list) return { total: 0, evaluated: 0, score: 0 };
+                let t = 0;
+                let ev = 0;
+                let comp = 0;
+                let part = 0;
+
+                list.forEach(i => {
+                    // Ignore elements that are purely numerical and don't have status flags
+                    if (i.isNumericOnly) return;
+                    t++;
+                    if (i.status === 'pending') pendingCount++;
+                    if (i.status === 'compliant') {
+                        compliantCount++;
+                        ev++;
+                        comp++;
+                    }
+                    if (i.status === 'partial') {
+                        partialCount++;
+                        ev++;
+                        part++;
+                    }
+                    if (i.status === 'noncompliant') {
+                        nonCompliantCount++;
+                        ev++;
+                    }
+                    if (i.status === 'na') {
+                        naCount++;
+                    }
+                });
+
+                // Weighted score: Compliant is 100%, Partial is 50%
+                let pct = 0;
+                if (ev > 0) {
+                    pct = Math.round(((comp * 1 + part * 0.5) / ev) * 100);
+                }
+                return { total: t, evaluated: ev, score: pct };
+            };
+
+            // Process sections
+            const adminStats = compileStats(auditData.administration);
+            
+            // For Manpower, item man_23 represents standard dress audit, other designative lists are computed
+            const manpowerStats = compileStats(auditData.manpower);
+            const buildingStats = compileStats(auditData.building);
+
+            // Compute Services subsections
+            let srvTotal = 0;
+            let srvEvaluated = 0;
+            let srvCompSum = 0;
+            let srvPartSum = 0;
+
+            Object.keys(auditData.services).forEach(subKey => {
+                auditData.services[subKey].forEach(i => {
+                    if (i.isNumericOnly) return;
+                    srvTotal++;
+                    if (i.status === 'pending') pendingCount++;
+                    if (i.status === 'compliant') {
+                        compliantCount++;
+                        srvEvaluated++;
+                        srvCompSum++;
+                    }
+                    if (i.status === 'partial') {
+                        partialCount++;
+                        srvEvaluated++;
+                        srvPartSum++;
+                    }
+                    if (i.status === 'noncompliant') {
+                        nonCompliantCount++;
+                        srvEvaluated++;
+                    }
+                    if (i.status === 'na') {
+                        naCount++;
+                    }
+                });
+            });
+
+            const servicesScore = srvEvaluated > 0 ? Math.round(((srvCompSum * 1 + srvPartSum * 0.5) / srvEvaluated) * 100) : 0;
+
+            // Update Completion ratios
+            document.getElementById('admin_complete_ratio').innerText = `${adminStats.evaluated}/${adminStats.total - naCount}`;
+            document.getElementById('manpower_complete_ratio').innerText = `${manpowerStats.evaluated}/${manpowerStats.total}`;
+            document.getElementById('building_complete_ratio').innerText = `${buildingStats.evaluated}/${buildingStats.total}`;
+            document.getElementById('services_complete_ratio').innerText = `${srvEvaluated}/${srvTotal}`;
+
+            // Update Dashboard Analytics widgets
+            document.getElementById('dash_compliant_count').innerText = compliantCount;
+            document.getElementById('dash_partial_count').innerText = partialCount;
+            document.getElementById('dash_noncompliant_count').innerText = nonCompliantCount;
+            document.getElementById('dash_pending_count').innerText = pendingCount;
+
+            // Navigation Badge update
+            document.getElementById('badge_admin').innerText = `${adminStats.score}%`;
+            document.getElementById('badge_manpower').innerText = `${manpowerStats.score}%`;
+            document.getElementById('badge_building').innerText = `${buildingStats.score}%`;
+            document.getElementById('badge_services').innerText = `${servicesScore}%`;
+
+            // Progress bar animations
+            document.getElementById('prog_bar_admin').style.width = `${adminStats.score}%`;
+            document.getElementById('prog_text_admin').innerText = `${adminStats.score}%`;
+
+            document.getElementById('prog_bar_manpower').style.width = `${manpowerStats.score}%`;
+            document.getElementById('prog_text_manpower').innerText = `${manpowerStats.score}%`;
+
+            document.getElementById('prog_bar_building').style.width = `${buildingStats.score}%`;
+            document.getElementById('prog_text_building').innerText = `${buildingStats.score}%`;
+
+            document.getElementById('prog_bar_services').style.width = `${servicesScore}%`;
+            document.getElementById('prog_text_services').innerText = `${servicesScore}%`;
+
+            // Calculate overall cumulative quality index
+            const grandTotalItems = adminStats.total + manpowerStats.total + buildingStats.total + srvTotal;
+            const grandEvaluated = adminStats.evaluated + manpowerStats.evaluated + buildingStats.evaluated + srvEvaluated;
+            
+            let overallScore = 0;
+            const overallCompSum = compliantCount;
+            const overallPartSum = partialCount;
+
+            if (grandEvaluated > 0) {
+                overallScore = Math.round(((overallCompSum * 1 + overallPartSum * 0.5) / grandEvaluated) * 100);
+            }
+
+            // Sync visual Ring gauge
+            document.getElementById('overallScoreRing').setAttribute('stroke-dasharray', `${overallScore}, 100`);
+            document.getElementById('overallScoreText').innerText = `${overallScore}%`;
+            document.getElementById('overallItemsEvaluated').innerText = grandEvaluated;
+            document.getElementById('overallTotalItems').innerText = grandTotalItems - naCount;
+
+            // Determine Quality Grade
+            let grade = "PENDING";
+            let colorClass = "bg-slate-100 text-slate-600";
+            if (grandEvaluated > 0) {
+                if (overallScore >= 90) {
+                    grade = "GOLD STANDARD (EXCELLENT)";
+                    colorClass = "bg-emerald-100 text-emerald-800 border border-emerald-200";
+                } else if (overallScore >= 75) {
+                    grade = "GRADE A (COMPLIANT)";
+                    colorClass = "bg-teal-100 text-teal-800 border border-teal-200";
+                } else if (overallScore >= 50) {
+                    grade = "GRADE B (PARTIAL GAP)";
+                    colorClass = "bg-amber-100 text-amber-800 border border-amber-200";
+                } else {
+                    grade = "REVISED NEEDED (CRITICAL)";
+                    colorClass = "bg-rose-100 text-rose-800 border border-rose-200";
+                }
+            }
+            const gradeBadge = document.getElementById('overallGradeBadge');
+            gradeBadge.innerText = grade;
+            gradeBadge.className = `inline-block mt-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-black ${colorClass}`;
+        }
+
+        // 6. Action Plan Generator & Printable Report Engine
+        function populateReportView() {
+            // Update Report Meta Information blocks
+            document.getElementById('print_meta_facility').innerText = auditData.metadata.facilityName || 'Not Registered';
+            document.getElementById('print_meta_wilayat').innerText = auditData.metadata.wilayat || 'Not Registered';
+            document.getElementById('print_meta_auditor').innerText = auditData.metadata.leadAuditor || 'Not Registered';
+            document.getElementById('print_meta_date').innerText = auditData.metadata.dateOfAudit || 'Not Set';
+
+            // Gather values for summary box
+            const scoreVal = document.getElementById('overallScoreText').innerText;
+            const evaluatedStr = `${document.getElementById('overallItemsEvaluated').innerText}/${document.getElementById('overallTotalItems').innerText}`;
+            const criticalGaps = document.getElementById('dash_noncompliant_count').innerText;
+
+            document.getElementById('print_overall_score').innerText = scoreVal;
+            document.getElementById('print_completion_ratio').innerText = evaluatedStr;
+            document.getElementById('print_critical_count').innerText = criticalGaps;
+
+            // Sync Grade box
+            const activeGradeText = document.getElementById('overallGradeBadge').innerText;
+            document.getElementById('print_grade_badge').innerText = activeGradeText;
+
+            // Render gaps table body (Non-compliant and Partially Compliant parameters)
+            const gapsTableBody = document.getElementById('print_gaps_table_body');
+            let gapsMarkup = '';
+
+            const verifyGapsAndRecord = (list, sectionName) => {
+                list.forEach(i => {
+                    if (i.status === 'noncompliant' || i.status === 'partial') {
+                        const statusBadge = i.status === 'noncompliant' 
+                            ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">Non-Compliant</span>`
+                            : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Partial</span>`;
+
+                        gapsMarkup += `
+                            <tr class="border-b border-slate-100 hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-800">${i.label} <span class="block text-[9px] text-slate-400 mt-0.5 uppercase tracking-wider font-bold">Category: ${sectionName}</span></td>
+                                <td class="p-3">${statusBadge}</td>
+                                <td class="p-3 text-slate-600">${i.observations || '<span class="text-slate-300">N/A</span>'}</td>
+                                <td class="p-3 text-slate-600 font-semibold">${i.recommendations || '<span class="text-rose-400">Immediate Corrective Action Required</span>'}</td>
+                                <td class="p-3 font-semibold text-slate-700">${i.responsibility || '<span class="text-slate-300">Unassigned</span>'}</td>
+                                <td class="p-3 text-slate-600 font-bold">${i.timeframe || '<span class="text-slate-300">Pending</span>'}</td>
+                            </tr>
+                        `;
+                    }
+                });
+            };
+
+            verifyGapsAndRecord(auditData.administration, "Administration");
+            verifyGapsAndRecord(auditData.manpower, "Manpower Integrity");
+            verifyGapsAndRecord(auditData.building, "Infrastructure");
+            
+            Object.keys(auditData.services).forEach(subKey => {
+                const mapSubName = {
+                    'medicalRecord': 'Service - Med Record',
+                    'triage': 'Service - Triage',
+                    'treatmentRoom': 'Service - Treatment/Emergency',
+                    'infectionControl': 'Service - Infection Control',
+                    'schoolHealth': 'Service - School Health'
+                };
+                verifyGapsAndRecord(auditData.services[subKey], mapSubName[subKey] || "Service Programs");
+            });
+
+            if (gapsMarkup === '') {
+                gapsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="p-8 text-center text-slate-400 font-bold">No operational gaps detected. This facility meets quality thresholds.</td>
+                    </tr>
+                `;
+            } else {
+                gapsTableBody.innerHTML = gapsMarkup;
+            }
+
+            // Render Manpower distribution list
+            const manpowerTableBody = document.getElementById('print_manpower_table_body');
+            let manpowerMarkup = '';
+
+            auditData.manpower.forEach(item => {
+                // Ignore final question on dress uniforms
+                if (item.id === 'man_23') return;
+                
+                let complianceBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">Pending Inspection</span>`;
+                if (item.status === 'compliant') complianceBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Adequate</span>`;
+                if (item.status === 'partial') complianceBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Understaffed</span>`;
+                if (item.status === 'noncompliant') complianceBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">Critical Shortage</span>`;
+                if (item.status === 'na') complianceBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700">N/A</span>`;
+
+                manpowerMarkup += `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="p-3 font-bold text-slate-800">${item.label}</td>
+                        <td class="p-3 text-center font-extrabold text-slate-900 bg-slate-50/50">${item.number || 0}</td>
+                        <td class="p-3">${complianceBadge}</td>
+                        <td class="p-3 text-slate-600">${item.observations || item.remarks || '<span class="text-slate-300">No additional remarks</span>'}</td>
+                    </tr>
+                `;
+            });
+
+            manpowerTableBody.innerHTML = manpowerMarkup;
+        }
+
+        // 7. Physical JSON File Exports/Imports
+        function exportAuditProgress() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(auditData, null, 2));
+            const downloadAnchor = document.createElement('a');
+            
+            const facilityCleanName = (auditData.metadata.facilityName || 'PHC').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            const dateStr = auditData.metadata.dateOfAudit || new Date().toISOString().split('T')[0];
+
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `PHC_Audit_Backup_${facilityCleanName}_${dateStr}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+
+            triggerToast("Database file exported successfully.", "success");
+        }
+
+        function importAuditProgress(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    // Minimal structural verification
+                    if (parsed.metadata && parsed.administration && parsed.manpower && parsed.building) {
+                        auditData = parsed;
+                        
+                        // Sync visual Inputs
+                        document.getElementById('meta_facility').value = auditData.metadata.facilityName || '';
+                        document.getElementById('meta_wilayat').value = auditData.metadata.wilayat || '';
+                        document.getElementById('meta_auditor').value = auditData.metadata.leadAuditor || '';
+                        document.getElementById('meta_date').value = auditData.metadata.dateOfAudit || '';
+
+                        autoSave();
+                        renderAllModules();
+                        updateAllStats();
+                        setActiveTab('dashboard');
+                        
+                        triggerToast("Audit database restored successfully!", "success");
+                    } else {
+                        triggerToast("Invalid file structure. Make sure you use the exported JSON.", "error");
+                    }
+                } catch (err) {
+                    triggerToast("Error processing file format.", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // 8. Demo/Showcase Auto-Fill Feature
+        function populateDemoData() {
+            // Fill general facility metadata
+            auditData.metadata = {
+                facilityName: "Azaiba Health Centre",
+                wilayat: "Bousher",
+                leadAuditor: "Dr. Maryam Al-Zadjali",
+                dateOfAudit: "2026-06-16"
+            };
+
+            document.getElementById('meta_facility').value = auditData.metadata.facilityName;
+            document.getElementById('meta_wilayat').value = auditData.metadata.wilayat;
+            document.getElementById('meta_auditor').value = auditData.metadata.leadAuditor;
+            document.getElementById('meta_date').value = auditData.metadata.dateOfAudit;
+
+            const mockRemarks = [
+                "Requires annual goal sheet signature.",
+                "Dashboard updated but needs visual charts.",
+                "Generator test ran but requires replacement filter.",
+                "Fire extinguisher tag updated this month.",
+                "Communicable list available.",
+                "Narcotics register completely locked."
+            ];
+
+            const mockCorrective = [
+                "Print and signature by primary administrator.",
+                "Prepare visual graphs for patients.",
+                "Purchase replacement filters from DG.",
+                "Regular update scheduled next month.",
+                "Post on dashboard.",
+                "Check daily shift logs."
+            ];
+
+            // Helper to populate list with realistic responses
+            const populateList = (list) => {
+                list.forEach((item, index) => {
+                    if (item.isNumericOnly) return;
+                    // Distribute statuses: 75% compliant, 15% partial, 10% noncompliant
+                    const roll = Math.random();
+                    if (roll < 0.75) {
+                        item.status = "compliant";
+                        item.observations = "Standard verified in clinic.";
+                        item.remarks = "Fully operational.";
+                    } else if (roll < 0.90) {
+                        item.status = "partial";
+                        item.observations = "Observed occasionally but documentation is lagging.";
+                        item.remarks = mockRemarks[index % mockRemarks.length];
+                        item.recommendations = mockCorrective[index % mockCorrective.length];
+                        item.responsibility = "Dept Head";
+                        item.timeframe = "2 weeks";
+                    } else {
+                        item.status = "noncompliant";
+                        item.observations = "Missing documentation and standard tags.";
+                        item.remarks = "Needs urgent administrative review.";
+                        item.recommendations = "Establish immediate workflow revisions.";
+                        item.responsibility = "Medical Director";
+                        item.timeframe = "1 week";
+                    }
+                });
+            };
+
+            populateList(auditData.administration);
+            populateList(auditData.building);
+            
+            // Populating manpower numeric quantities and statuses
+            const staffCounts = {
+                'man_01': 4,   // Family physicians
+                'man_02': 8,   // General practitioner
+                'man_03': 3,   // Dentist
+                'man_04': 3,   // DSA
+                'man_05': 18,  // Nurses
+                'man_06': 4,   // Midwives
+                'man_07': 2,   // Community nurse
+                'man_08': 3,   // School nurse
+                'man_09': 1,   // Physiotherapists
+                'man_10': 3,   // Pharmacist
+                'man_11': 4,   // Assistant pharmacist
+                'man_12': 1,   // Dietician
+                'man_13': 2,   // Health educator
+                'man_14': 4,   // Lab tech
+                'man_15': 2,   // X-ray tech
+                'man_16': 6,   // Medical orderlies
+                'man_17': 5,   // Medical records
+                'man_18': 1,   // Social workers
+                'man_19': 2,   // Drivers
+                'man_20': 2,   // Watchman
+                'man_21': 3,   // Admin staff
+                'man_22': 0    // Others
+            };
+
+            auditData.manpower.forEach(item => {
+                if (item.id === 'man_23') {
+                    item.status = "compliant";
+                    item.observations = "Checked at morning assembly.";
+                } else {
+                    item.number = staffCounts[item.id] || 0;
+                    item.status = item.number > 0 ? "compliant" : "na";
+                    item.observations = `Active roster checks verify presence of ${item.number} staff.`;
+                }
+            });
+
+            // Populate services details
+            Object.keys(auditData.services).forEach(subKey => {
+                auditData.services[subKey].forEach(item => {
+                    if (item.isNumericOnly) {
+                        if (item.id === 'srv_sh_01') item.number = 3;  // Nurses
+                        if (item.id === 'srv_sh_02') item.number = 5;  // Schools
+                        if (item.id === 'srv_sh_03') item.number = 2450; // Students
+                    } else {
+                        // High compliance on clinical service logs
+                        const roll = Math.random();
+                        if (roll < 0.85) {
+                            item.status = "compliant";
+                            item.observations = "Confirmed in Shifa registry logs.";
+                        } else {
+                            item.status = "partial";
+                            item.observations = "Documentation delays registered on night shift.";
+                            item.remarks = "Roster changes led to backlog.";
+                            item.recommendations = "Conduct evening team debriefs.";
+                            item.responsibility = "Shift Lead Nurse";
+                            item.timeframe = "1 month";
+                        }
+                    }
+                });
+            });
+
+            autoSave();
+            renderAllModules();
+            updateAllStats();
+            setActiveTab('dashboard');
+            triggerToast("Demo audit loaded successfully!", "success");
+        }
+    </script>
+</body>
+</html>
